@@ -57,8 +57,10 @@ class ResourceUtils {
         }
 
         @JvmStatic
-        fun spToPx(sp: Int): Int {
-            return (sp * Resources.getSystem().displayMetrics.scaledDensity).toInt()
+        fun spToPx(context: Context, sp: Float): Int {
+            return TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_SP, sp, context.resources.displayMetrics
+            ).toInt()
         }
 
         @JvmStatic

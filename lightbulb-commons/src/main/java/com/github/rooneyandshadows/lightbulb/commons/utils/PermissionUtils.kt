@@ -1,100 +1,42 @@
 package com.github.rooneyandshadows.lightbulb.commons.utils
 
-import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import androidx.activity.result.ActivityResultCaller
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
-import androidx.fragment.app.Fragment
-
 
 class PermissionUtils {
     companion object {
-
         @JvmStatic
         private fun checkPermissions(context: Context, vararg permissions: String): Boolean {
-            permissions.forEach {
-                if (!checkPermission(context, it))
-                    return false
-            }
-            return true
+            return permissions.all { checkPermission(context, it) }
         }
 
         @JvmStatic
         private fun checkPermission(context: Context, permission: String): Boolean {
-            val res: Int = context.checkCallingOrSelfPermission(permission)
-            return res == PackageManager.PERMISSION_GRANTED
+            return context.checkCallingOrSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
         }
 
         @JvmStatic
-        fun initializeRequestMultiplePermissionsLauncher(
-            fragment: Fragment,
-            listeners: PermissionListeners
-        ): ActivityResultLauncher<Array<String>> {
-            return fragment.registerForActivityResult(
-                ActivityResultContracts.RequestMultiplePermissions()
-            ) { result ->
-                var isGranted = true
-                result.forEach { (_, v) ->
-                    if (!v)
-                        isGranted = false
-                    return@forEach
-                }
-                if (isGranted) listeners.onGranted()
-                else listeners.onRejected()
-            }
-        }
-
-        @JvmStatic
-        fun initializeRequestMultiplePermissionsLauncher(
-            activity: AppCompatActivity,
-            listeners: PermissionListeners
-        ): ActivityResultLauncher<Array<String>> {
-            return activity.registerForActivityResult(
-                ActivityResultContracts.RequestMultiplePermissions()
-            ) { result ->
-                var isGranted = true
-                result.forEach { (_, v) ->
-                    if (!v)
-                        isGranted = false
-                    return@forEach
-                }
-                if (isGranted) listeners.onGranted()
-                else listeners.onRejected()
-            }
-        }
-
-        @JvmStatic
-        fun initializeRequestSinglePermissionLauncher(
-            fragment: Fragment,
-            listeners: PermissionListeners
+        fun registerSinglePermissionLauncher(
+            caller: ActivityResultCaller,
+            onResult: (granted: Boolean) -> Unit
         ): ActivityResultLauncher<String> {
-            return fragment.registerForActivityResult(
-                ActivityResultContracts.RequestPermission()
-            ) { isGranted ->
-                if (isGranted) listeners.onGranted()
-                else listeners.onRejected()
+            return caller.registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+                onResult(isGranted)
             }
         }
 
         @JvmStatic
-        fun initializeRequestSinglePermissionLauncher(
-            activity: AppCompatActivity,
-            listeners: PermissionListeners
-        ): ActivityResultLauncher<String> {
-            return activity.registerForActivityResult(
-                ActivityResultContracts.RequestPermission()
-            ) { isGranted ->
-                if (isGranted) listeners.onGranted()
-                else listeners.onRejected()
+        fun registerMultiplePermissionsLauncher(
+            caller: ActivityResultCaller,
+            onResult: (granted: Boolean) -> Unit
+        ): ActivityResultLauncher<Array<String>> {
+            return caller.registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+                val allGranted = result.values.all { it }
+                onResult(allGranted)
             }
-        }
-
-        interface PermissionListeners {
-            fun onGranted()
-
-            fun onRejected()
         }
 
         @JvmStatic
@@ -106,5 +48,10 @@ class PermissionUtils {
         fun launch(launcher: ActivityResultLauncher<Array<String>>, permissions: Array<String>) {
             launcher.launch(permissions)
         }
+    }
+
+    @FunctionalInterface
+    interface PermissionCallback {
+        fun onResult(granted: Boolean)
     }
 }

@@ -72,7 +72,7 @@ class LocaleHelper {
 
         @TargetApi(Build.VERSION_CODES.N)
         private fun updateResources(context: Context, language: String): Context {
-            val locale = Locale(language)
+            val locale = Locale.forLanguageTag(language)
             Locale.setDefault(locale)
             val configuration = context.resources.configuration
             configuration.setLocale(locale)
