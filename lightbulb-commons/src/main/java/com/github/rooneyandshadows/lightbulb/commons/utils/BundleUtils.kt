@@ -216,27 +216,6 @@ class BundleUtils {
             return if (SDK_INT >= TIRAMISU) source.getParcelableArrayList(key, clazz)
             else source.getParcelableArrayList(key)
         }
-
-        @Suppress("DEPRECATION", "UNCHECKED_CAST")
-        fun <K, V> getHashMap(
-            key: String,
-            source: Bundle,
-        ): HashMap<K, V>? {
-            val wrapper = if (SDK_INT >= TIRAMISU) source.getSerializable(key, HashMapWrapper::class.java)
-            else source.getSerializable(key)
-            return (wrapper as HashMapWrapper<K, V>?)?.map
-        }
-
-        @Suppress("DEPRECATION", "UNCHECKED_CAST")
-        @JvmStatic
-        fun <V : Serializable> getSerializable(
-            key: String,
-            source: Bundle,
-            clazz: Class<V>,
-        ): V? {
-            return if (SDK_INT >= TIRAMISU) source.getSerializable(key, clazz)
-            else source.getSerializable(key) as V
-        }
     }
 
     private class HashMapWrapper<K, V>(val map: HashMap<K, V>?) : Serializable

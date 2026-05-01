@@ -179,9 +179,17 @@ class ParcelUtils {
         fun <T : Parcelable> readParcelable(source: Parcel, clazz: Class<T>): T? {
             return if (source.readByte().toInt() == 1) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-                    source.readParcelable(ParcelUtils::class.java.classLoader, clazz)
+                    source.readParcelable(clazz.classLoader, clazz)
                 else
-                    source.readParcelable(ParcelUtils::class.java.classLoader)
+                    source.readParcelable(clazz.classLoader)
+            } else null
+        }
+
+        @Suppress("DEPRECATION")
+        @JvmStatic
+        fun <T : Parcelable> readParcelable(source: Parcel, classLoader: ClassLoader?): T? {
+            return if (source.readByte().toInt() == 1) {
+                source.readParcelable(classLoader)
             } else null
         }
 
@@ -194,9 +202,9 @@ class ParcelUtils {
         @JvmStatic
         fun <V : Any> readSparseArray(source: Parcel, clazz: Class<V>): SparseArray<V> {
             return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-                source.readSparseArray(ParcelUtils::class.java.classLoader, clazz) ?: SparseArray()
+                source.readSparseArray(clazz.classLoader, clazz) ?: SparseArray()
             else
-                source.readSparseArray(ParcelUtils::class.java.classLoader) ?: SparseArray()
+                source.readSparseArray(clazz.classLoader) ?: SparseArray()
         }
 
         @Suppress("DEPRECATION")
@@ -207,9 +215,9 @@ class ParcelUtils {
         ): ArrayList<V> {
             return ArrayList<V>().apply {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-                    source.readList(this, ParcelUtils::class.java.classLoader, clazz)
+                    source.readList(this, clazz.classLoader, clazz)
                 else
-                    source.readList(this, ParcelUtils::class.java.classLoader)
+                    source.readList(this, clazz.classLoader)
             }
         }
 
@@ -228,14 +236,15 @@ class ParcelUtils {
         @JvmStatic
         fun <K : Any, V : Any> readHashMap(
             source: Parcel,
+            loader: ClassLoader,
             keyClass: Class<K>,
             valKey: Class<V>,
         ): HashMap<K, V> {
             return HashMap<K, V>().apply {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-                    source.readMap(this, ParcelUtils::class.java.classLoader, keyClass, valKey)
+                    source.readMap(this, loader, keyClass, valKey)
                 else
-                    source.readMap(this, ParcelUtils::class.java.classLoader)
+                    source.readMap(this, loader)
             }
         }
     }
